@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-qQMAQMRcGk4tGHtrV43LeSTSihKfWuyGIaDhDp+dos8='">
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-11iM0ajsVY3RgktaaxincZojTPvzsa/TyZrjFD1axKQ='">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「 TRPG 」</title>
@@ -380,16 +380,20 @@ function readMemo(t,c,n){
   let at='',first=true;const pub=[],items=[],put=(k,v)=>{v=v.trim();if(v&&!String(c[k]??'').trim())c[k]=v},LB={'직업':'job','나이':'age','연령':'age','성별':'sex','신장':'height','키':'height','생일':'birth','생년월일':'birth','소속':'group'};
   for(const raw of String(t||'').split('\n')){const l=raw.trim();let m;if(!l){if(at==='items')items.push('');else if(pub.length)pub.push('');continue}
     if(first&&(m=l.match(/^["“”「『](.+)["“”」』]$/))){first=false;put('quote',m[1]);continue}first=false;
-    if(m=l.match(/^[〈<\[【■◆▶#\s]*(공개 ?정보|소개|소지품|아이템)[〉>\]】\s]*$/)){at=/소지품|아이템/.test(m[1])?'items':'pub';continue}
+    if(m=l.match(/^[〈<\[【■◆▶#〉>\]】\s]*(공개 ?정보|소개|소지품|아이템|무기 ?(?:및|\/|,|·|&) ?(?:아이템|소지품))[〉>\]】\s]*$/)){at=/소지품|아이템/.test(m[1])?'items':'pub';continue}
     if(m=l.match(/^(PC|HO|KPC) ?(\d*)( |$)/)){n.role=m[1];n.hid=m[1]==='HO';n.no=m[2];continue}
     if(m=l.match(/^[｜|・·•▶◆■*\-\s]*(이름|성명|PL|플레이어|직업|나이|연령|성별|신장|키|생일|생년월일|소속|소지품)\s*[:：｜|]\s*(.*)$/i)){const k=m[1],v=m[2];if(/^(PL|플레이어)$/i.test(k)){if(v)n.pl=v}else if(k==='소지품')v?items.push(v):at='items';else if(LB[k])put(LB[k],LB[k]==='age'?v.replace(/^(\d+)\s*(세|살)$/,'$1'):v);continue}
     const T=l.split(/\s*[\/|｜·,]\s*/).filter(Boolean),hit=T.map(x=>(m=x.match(/^(?:만 ?)?(\d{1,4})\s*(세|살)$/))?['age',m[1]]:/^(여성?|남성?|여자|남자)$/.test(x)?['sex',x]:/^\d{2,3}(\.\d)?\s*cm$/i.test(x)?['height',x]:null);
     if(T.length>1&&hit.filter(Boolean).length>1){hit.forEach(x=>x&&put(...x));const z=T.filter((x,i)=>!hit[i]);if(z.length)pub.push(z.join(' / '));continue}
     (at==='items'?items:pub).push(l)}
-  put('pub',pub.join('\n').trim());const it=items.join('\n').trim();if(it)n.items=it;
+  put('pub',pub.join('\n').replace(/\n{3,}/g,'\n\n').trim());const it=items.join('\n').trim();if(it)n.items=it;
 }
+/* 구글 시트·엑셀 칸을 복사하면 따옴표가 두 겹이 되고, 글 안에 진짜 줄바꿈이 섞임 */
+function readCode(v){
+  const cut=t=>t.slice(t.indexOf('{'),t.lastIndexOf('}')+1),line=t=>{let o='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q&&c==='\\'){o+=c+(t[++i]??'');continue}if(c==='"')q=!q;o+=q&&c<' '?(c==='\n'?'\\n':c==='\t'?'\\t':''):c}return o};
+  const a=cut(v),b=a.replace(/""/g,'"');for(const t of[a,line(a),b,line(b)])try{return JSON.parse(t)}catch(e){}throw 0}
 function parse(v,n){
-  const j=JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1)),o=j.data||j;if(!o||typeof o!=='object'||(j.kind&&j.kind!=='character')||!['commands','params','status'].some(k=>k in o))throw 0;
+  const j=readCode(v),o=j.data||j;if(!o||typeof o!=='object'||(j.kind&&j.kind!=='character')||!['commands','params','status'].some(k=>k in o))throw 0;
   const vals=[],ex=[],got={},P=(Array.isArray(o.params)?o.params:[]).filter(x=>x&&x.label!=null),S=(Array.isArray(o.status)?o.status:[]).filter(x=>x&&x.label!=null),ref=l=>[...P,...S].find(x=>String(x.label).trim()===l.trim())?.value;
   n.sk={};n.cus=[];n.wp=[];n.hp=n.mp=n.san=n.san0='';n.secret=!!o.secret;
   for(const l of String(o.commands||'').split('\n')){
@@ -414,7 +418,7 @@ $('ld-y').onclick=()=>{const t=$('ld-c').value.trim().slice(0,2e5),bad=()=>{$('l
   if(!cur){const c=id(),n=newSheet(c),s=id();DB.chars.set(c,{name:'',kind:'oc',color:'#888888',faces:[],img:'',main:0,t:Date.now()});try{parse(t,n)}catch(e){DB.chars.delete(c);return bad()}DB.sheets.set(s,n);save('sheets',s);$('load').close();open(c,s);say('불러옴');return}
   const mc=cur,me=sh,b=JSON.stringify([DB.chars.get(mc),DB.sheets.get(me)]),n=JSON.parse(b)[1];try{parse(t,n)}catch(e){return bad()}
   DB.sheets.set(me,n);save('sheets',me);$('load').close();draw();say('불러옴',()=>{const[c,s]=JSON.parse(b);DB.chars.set(mc,c);DB.sheets.set(me,s);save('chars',mc);save('sheets',me);if(cur)draw()})};
-document.addEventListener('paste',e=>{if(e.target.closest?.('input,textarea,select,dialog')||root.classList.contains('cheat'))return;const t=e.clipboardData?.getData('text/plain')||'';if(/"kind"\s*:\s*"character"/.test(t)){e.preventDefault();loadOpen(t)}});
+document.addEventListener('paste',e=>{if(e.target.closest?.('input,textarea,select,dialog')||root.classList.contains('cheat'))return;const t=e.clipboardData?.getData('text/plain')||'';if(/"kind"+\s*:\s*"+character"/.test(t)){e.preventDefault();loadOpen(t)}});
 /* 모아보기 */
 const list=c=>[...DB.sheets].filter(([,s])=>s.char===c).sort((a,b)=>a[1].t-b[1].t);
 const tone=c=>{const k=c.color||'#888888';return k==='#888888'?'':` style="--c:${esc(k)};--ci:${ink(k)}"`};
@@ -869,7 +873,7 @@ async function keep(){if(!db)return;if(lbusy){lagain=true;return}lbusy=true;try{
 const setLook=l=>{look={...(look||DEF),...l};dress();clearTimeout(lt);lt=setTimeout(()=>{lt=0;keep()},500)};
 /* 폰트: 파일은 assets, 이름은 fonts/{id} */
 const isF=v=>typeof v==='string'&&(FD.some(f=>f[1]===v)||/^f-\w+$/.test(v)),loaded=new Set();
-const isL=l=>l&&LK.every(k=>/^#[0-9a-f]{6}$/i.test(l[k])),clean=l=>({...(LK.every((k,i)=>l[k].toLowerCase()===['#171616','#151414','#e0e0dc','#aa8d94'][i])?DEF:Object.fromEntries(LK.map(k=>[k,l[k]]))),...(typeof l.t==='string'&&l.t.trim()?{t:l.t.trim().slice(0,30)}:{}),...(isF(l.fh)?{fh:l.fh}:{}),...(isF(l.fb)?{fb:l.fb}:{})});
+const isL=l=>l&&LK.every(k=>/^#[0-9a-f]{6}$/i.test(l[k])),clean=l=>({...(LK.every((k,i)=>l[k].toLowerCase()===['#171616','#151414','#e0e0dc','#aa8d94'][i])?DEF:Object.fromEntries(LK.map(k=>[k,l[k]]))),...(typeof l.t==='string'&&l.t.trim()?{t:l.t.trim().slice(0,30).trim()}:{}),...(isF(l.fh)?{fh:l.fh}:{}),...(isF(l.fb)?{fb:l.fb}:{})});
 async function loadFont(k,f){if(loaded.has(k))return;loaded.add(k);try{let b;const m=mem.get(f.a);if(m)b=await m.b.arrayBuffer();else{const r=await fetch(src(f.a));if(!r.ok)throw 0;b=await r.arrayBuffer()}document.fonts.add(await new FontFace(k,b).load())}catch(e){loaded.delete(k);say('폰트를 불러오지 못했어요: '+f.n)}}
 function face(){
   const l=look||{},s=document.documentElement.style;
