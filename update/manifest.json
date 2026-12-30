@@ -1,9 +1,12 @@
 {
-"v": 1,
+"v": 2,
 "shell": 2,
 "files": {
 "fonts/LICENSE-GowunBatang.txt": "49a57cc769fa9affd6eefb9070a61e3d3f6b757c97cafb15848bc6d1c81acc78",
 "fonts/LICENSE-IBMPlexSansKR.txt": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
+"fonts/LICENSE-Pretendard.txt": "b04538c9abec39a3db75108cf0af0fd9c77032fe8aa2cf38345b4d250e98e38e",
+"fonts/chosun-1.txt": "4d8dad1489f4a15863c63df97ee8abe376fd3ea54474f20a1e8fc3e9ade22dbf",
+"fonts/chosun-2.txt": "da6267a6df53745856c61d7e28b6167889e1650f7e541dd511a4866e23d3de12",
 "fonts/fonts.css": "e94104a16d54e8250fc7978478949ecd78eb16ff9e05e59fdeeadf48449c93b9",
 "fonts/gowun-batang-extra-400-normal.woff2": "1afad1a0ebac06a095f8be804228e07e5204f4872b5ef21af5e9ac060f0b05b1",
 "fonts/gowun-batang-extra-700-normal.woff2": "f3f7346ff8a0af4596074ead87c71d7eb4c94f550c08f6ea12e1324c089a2508",
@@ -482,7 +485,8 @@
 "fonts/ibm-plex-sans-kr-latin-ext-400-normal.woff2": "a3118e00e3fc3543e248134279f226b7cbe0b5caeb794e1cba7ee7e00cc4f114",
 "fonts/ibm-plex-sans-kr-latin-ext-500-normal.woff2": "a811b33a12b9aa382afacbb01ef07e6b017066c7b1368ff9c24334acae75a1d8",
 "fonts/ibm-plex-sans-kr-latin-ext-700-normal.woff2": "2d67dc62adc7ce97b14e3c83d15323fa9a539ce76a10b7b51402e38962b67b76",
-"index.html": "c0e54fee2f420b6d24db65a8350db12088dd583d35ce4cd0492442637f3c7275",
+"index.html": "498816aa7adff35d5722776b9a61c626e65b293d1f99875f2f470a4882f7ad03",
+"pretendard.woff2": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
 "rules.json": "9bf7edb065c4f62a3bcb59993a59384ff18deb87f2f2ce2b5dbc999a344ef25e",
 "shim.js": "1e5cc6c0e5e65a9485ca74359132589a7e965c17999c1fea2228ef6be2df1ae3"
 }
