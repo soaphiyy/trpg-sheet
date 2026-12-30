@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-QIw/29G3KwaNWoW7+O9EmO0+Ah/MWdSbwrC3rwL74sc='">
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-I6xfSIcP0JikeLQyne35m5BUObdl/ctlncphpO6JZBY='">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「 TRPG 」</title>
@@ -285,6 +285,7 @@ body{letter-spacing:-.02em}
 @media(prefers-reduced-motion:reduce){#his.un svg,#his.un .dot::after{animation:none}}
 #hist{width:min(420px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 40px));padding:22px 26px;border-radius:18px}#hi-l{overflow-y:auto;padding-right:14px;margin-right:-14px;max-height:min(520px,calc(100dvh - 140px));scrollbar-width:thin}#hist section{padding:14px 0;border-top:1px solid var(--line)}#hist h3{margin:0 0 4px;font-size:17px;font-weight:500}
 @media(max-width:900px){#home h1{white-space:nowrap}#imp{order:1}#his{order:3}}@media(max-width:640px){#home h1{flex:1 1 100%!important}}
+#main #s-occ{width:auto;min-width:0;min-height:30px;padding:2px 22px 2px 0;margin-left:6px;border:0;font:400 13px/1.5 var(--fb),sans-serif;color:var(--dim)}.bx.shut #s-occ{display:none}
 /* 컨닝페이퍼 표정 범위 */
 #b-r{display:none}#board.rg #b-r{display:flex;flex:1;min-height:0;flex-direction:column;gap:8px}#board.rg :is(#b-t,.bh,#b-l,#b-m,#b-p,#b-e){display:none!important}
 #r-s{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}#r-f{position:relative;overflow:hidden;border-radius:9px;touch-action:none;user-select:none;background:var(--soft)}#r-i{display:block;width:100%;height:100%;pointer-events:none}
@@ -390,7 +391,11 @@ function okay(b,n){say('');const i=b.querySelector('svg');if(!i)return;clearTime
 $('undo').onclick=()=>{const f=undoFn;say('');f&&f()};
 /* 계산 */
 const bs=(s,b)=>b==='edu'?num(s.edu):b==='dex'?Math.floor(num(s.dex)/2):num(b);
-const skills=s=>[...BASE.map(([n,b])=>({n,b:bs(s,b),v:s.sk[n]??bs(s,b)})),...s.cus.map(c=>({n:c.n,b:num(c.b),v:num(c.v)}))];
+/* 직접 추가한 기능의 기본치: 이름으로 찾고, 모르는 기능은 1 */
+const CB=[[/^(예술|공예)/,5],[/^생존/,10],[/^컴퓨터/,5],[/^(동물|조련)/,5],[/^과학\(?법의학/,5],[/^(근접전|격투)\(?(도검|검|창)/,20],[/^(근접전|격투)\(?도끼/,15],[/^(근접전|격투)\(?(도리깨|전기톱)/,10],[/^(근접전|격투)\(?채찍/,5],[/^(근접전|격투)\(?교살/,15],[/^사격\(?(기관단총|활)/,15],[/^사격\(?(기관총|중화기|화염방사기)/,10]],cB=n=>{n=String(n??'').replace(/\s+/g,'');return(CB.find(x=>x[0].test(n))||[0,1])[1]};
+const skills=s=>[...BASE.map(([n,b])=>({n,b:bs(s,b),v:s.sk[n]??bs(s,b)})),...s.cus.map(c=>({n:c.n,b:Math.min(cB(c.n),num(c.v)),v:num(c.v)}))];
+/* 직업 기능 점수 식은 직업마다 달라서 직접 고름(s.occ). 기본은 교육×4 */
+const OCC=[['edu','교육×4'],['str','교육×2+근력×2'],['dex','교육×2+민첩×2'],['app','교육×2+외모×2'],['pow','교육×2+정신×2']],occOf=s=>OCC.some(x=>x[0]===s.occ)?s.occ:'edu';
 function der(s,c){
   const t=num(s.str)+num(s.siz),a=num(String(c.age??'').match(/(\d{1,4})\s*(?:세|살)/)?.[1]??c.age),st=num(s.str),dx=num(s.dex),sz=num(s.siz);let db,bd;
   if(t<65){db='-2';bd=-2}else if(t<85){db='-1';bd=-1}else if(t<125){db='0';bd=0}else if(t<165){db='1D4';bd=1}else if(t<205){db='1D6';bd=2}else{const n=2+Math.floor((t-205)/80);db=n+'D6';bd=n+1}
@@ -534,7 +539,7 @@ ${infoHtml(c)}</div></section>
 <section class="bx"><h2>이성</h2><div class="sn"><label><span>현재</span><input type="number" data-s="san" id="s-san" value="${esc(s.san)}" inputmode="numeric"><small id="d-sh" title="절반 / 5분의 1"></small></label><label><span>시작</span><input type="number" data-s="san0" id="s-san0" value="${esc(s.san0)}" inputmode="numeric"></label><div><span>최대</span><b id="d-sx"></b></div></div>
 <div class="md">${[['mt','일시적 광기'],['ml','장기적 광기'],['mr','발작: 실시간'],['ms','발작: 요약']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-s="${k}" id="s-${k}"${s[k]?' checked':''}>${l}</label>`).join('')}</div>
 <label class="kv"><span>정신 상태</span><input data-s="mind" id="s-mind" value="${esc(s.mind)}" autocomplete="off"></label></section>
-<section class="bx"><h2>기능<small id="pts"></small>${ib('down',all?'올린 것만 보기':'전체 보기','id="allk"','r'+(all?' on':''))}${ib('plus','기능 추가','id="addk"')}</h2>
+<section class="bx"><h2>기능<small id="pts"></small><select data-s="occ" id="s-occ" title="직업 점수 식" aria-label="직업 점수 식">${OCC.map(([k,l])=>`<option value="${k}"${k===occOf(s)?' selected':''}>${l}</option>`).join('')}</select>${ib('down',all?'올린 것만 보기':'전체 보기','id="allk"','r'+(all?' on':''))}${ib('plus','기능 추가','id="addk"')}</h2>
 <div class="sk${all?'':' less'}" id="skl">${BASE.map(([n])=>`<label><span>${n}</span><input type="number" data-k="${n}" id="k-${n}" value="${esc(s.sk[n]??'')}" inputmode="numeric"></label>`).join('')}${s.cus.map((x,i)=>`<div class="cu"><input class="cn" data-cn="${i}" value="${esc(x.n)}" placeholder="기능" aria-label="기능 이름"><input type="number" data-cv="${i}" value="${esc(x.v)}" aria-label="기능 수치">${ib('x','기능 지우기',`data-cx="${i}"`)}</div>`).join('')}</div></section>
 <section class="bx"><h2>무기${ib('plus','무기 추가','id="addw"','r')}</h2>
 <div>${s.wp.map((w,i)=>`<div class="wp"><input data-w="n" data-i="${i}" value="${esc(w.n)}" placeholder="무기" aria-label="무기 이름"><input data-w="d" data-i="${i}" value="${esc(w.d)}" placeholder="1D6" aria-label="피해"><label class="chk"><input type="checkbox" data-w="db" data-i="${i}"${w.db?' checked':''}>DB</label>${ib('x','무기 지우기',`data-wx="${i}"`)}</div>`).join('')}</div></section>
@@ -607,7 +612,7 @@ function calc(){
   $('d-sh').textContent=Math.floor(d.san/2)+' / '+Math.floor(d.san/5);$('d-sx').textContent=99-num(s.sk['크툴루 신화']);
   $('d-m').textContent=d.m;$('d-db').textContent=d.db;$('d-bd').textContent=d.bd;
   $('sum').textContent=ST.slice(0,8).reduce((a,[k])=>a+num(s[k]),0);
-  const ap=Math.max(e*4,...['str','dex','app','pow'].map(k=>e*2+num(s[k])*2))+num(s.int)*2,u=skills(s).reduce((a,k)=>a+k.v-k.b,0);
+  const o=occOf(s),oc=e*2+num(s[o])*2,ic2=num(s.int)*2,ap=oc+ic2,u=skills(s).reduce((a,k)=>k.n==='크툴루 신화'?a:a+k.v-k.b,0);$('pts').title='직업 '+oc+' + 관심 '+ic2+' = '+ap;
   $('pts').textContent=u<=ap?`${ap-u} 남음`:`${u-ap} 초과`;
   for(const[n,b]of BASE){const i=$('k-'+n);i.placeholder=bs(s,b);i.parentNode.className=s.sk[n]!=null&&s.sk[n]!==bs(s,b)?'up':''}
   $('pv').textContent=memo(s,c);
@@ -633,7 +638,7 @@ $('page').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.ta
 $('page').addEventListener('wheel',e=>{if(e.target.type==='number'&&e.target===document.activeElement)e.target.blur()},{passive:true});
 const D=(n,p=0)=>{let t=p;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*6);return t*5};
 $('page').addEventListener('click',e=>{
-  const hh=view==='fold'&&e.target.closest('.bx h2'),b=e.target.closest('button');if(hh&&(!b||b.classList.contains('ht'))&&!e.target.closest('label,input')){const x=hh.parentElement,n=x.dataset.n,k=x.id;vopen.has(n)?vopen.delete(n):vopen.add(n);vKeep();views();grown();$(k).querySelector('.ht').focus({preventScroll:true});return}
+  const hh=view==='fold'&&e.target.closest('.bx h2'),b=e.target.closest('button');if(hh&&(!b||b.classList.contains('ht'))&&!e.target.closest('label,input,select')){const x=hh.parentElement,n=x.dataset.n,k=x.id;vopen.has(n)?vopen.delete(n):vopen.add(n);vKeep();views();grown();$(k).querySelector('.ht').focus({preventScroll:true});return}
   if(b?.dataset.vt){vtab=b.dataset.vt;views();grown();document.querySelector(`[data-vt="${vtab}"]`).focus({preventScroll:true});return}
   if(!b)return;const s=DB.sheets.get(sh),c=DB.chars.get(cur),me=sh,mc=cur;
   if(b.dataset.sOpen){if(b.dataset.sOpen!==sh)fade($('main'),()=>{sh=b.dataset.sOpen;draw()},()=>$('main'));return}
