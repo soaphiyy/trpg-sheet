@@ -1,5 +1,8 @@
 // 페이지가 쓰는 저장 기능을 이 컴퓨터의 파일로 이어 줌
-{const N=window.native,data=N.all(),subs=new Set();let S=null;const work=new Set(),track=p=>{work.add(p);p.finally(()=>work.delete(p)).catch(()=>{});return p};
+{const N=window.native,wait=t=>new Promise(r=>setTimeout(r,t)),subs=new Set();
+// 읽기가 잠깐 실패하면 빈 목록이나 빈 시트로 보일 수 있어, 빠진 것 같으면 다시 읽음
+const lack=d=>{const K=Object.keys(d),has=new Set(K.filter(k=>k.startsWith('sheets/')).map(k=>d[k]?.char)),c=K.filter(k=>k.startsWith('chars/'));return!c.length||c.some(k=>!has.has(k.slice(6)))||K.some(k=>k.startsWith('sheets/')&&!('chars/'+d[k]?.char in d))};
+const data=(async()=>{let d={},e;for(const t of[0,250,700]){if(t)await wait(t);try{d={...d,...await N.all()};e=0}catch(x){e=x;continue}if(!lack(d))break}if(e&&!Object.keys(d).length)throw e;return d})();let S=null;const work=new Set(),track=p=>{work.add(p);p.finally(()=>work.delete(p)).catch(()=>{});return p};
 data.then(d=>{S=new Map(Object.entries(d));fire()});
 const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),fire=k=>{for(const s of subs)if(!k||s.hit(k))s.go()};
 const doc=k=>({onSnapshot:f=>{const s={hit:x=>x===k,go:()=>f({exists:S.has(k),id:k.split('/')[1],data:()=>copy(S.get(k)),metadata:{fromCache:false}})};subs.add(s);if(S)queueMicrotask(s.go);return()=>subs.delete(s)},

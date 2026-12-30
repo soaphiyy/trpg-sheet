@@ -1,5 +1,5 @@
 {
-"v": 18,
+"v": 19,
 "shell": 2,
 "files": {
 "fonts/LICENSE-GowunBatang.txt": "49a57cc769fa9affd6eefb9070a61e3d3f6b757c97cafb15848bc6d1c81acc78",
@@ -488,6 +488,6 @@
 "index.html": "a4982c07c9b7ed62930a2948aba6be7bb01901732bc8ec648d5bf3b19c6d15df",
 "pretendard.woff2": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
 "rules.json": "9bf7edb065c4f62a3bcb59993a59384ff18deb87f2f2ce2b5dbc999a344ef25e",
-"shim.js": "1e5cc6c0e5e65a9485ca74359132589a7e965c17999c1fea2228ef6be2df1ae3"
+"shim.js": "2bde4fbf22d2e94f0261d91d335658bc6dbecd54a453d86218f7c1f2d26a7513"
 }
 }
