@@ -1,5 +1,5 @@
 {
-"v": 6,
+"v": 7,
 "shell": 2,
 "files": {
 "fonts/LICENSE-GowunBatang.txt": "49a57cc769fa9affd6eefb9070a61e3d3f6b757c97cafb15848bc6d1c81acc78",
@@ -485,7 +485,7 @@
 "fonts/ibm-plex-sans-kr-latin-ext-400-normal.woff2": "a3118e00e3fc3543e248134279f226b7cbe0b5caeb794e1cba7ee7e00cc4f114",
 "fonts/ibm-plex-sans-kr-latin-ext-500-normal.woff2": "a811b33a12b9aa382afacbb01ef07e6b017066c7b1368ff9c24334acae75a1d8",
 "fonts/ibm-plex-sans-kr-latin-ext-700-normal.woff2": "2d67dc62adc7ce97b14e3c83d15323fa9a539ce76a10b7b51402e38962b67b76",
-"index.html": "b5d47930ad4ae4a0fbb94424bf76c2cb865764e69645c9055439814f8b20ab27",
+"index.html": "1b7d0e00adbafd71e6095d4f6e8f6a710c5bcc5d022ef00b05e7996e5ecfae10",
 "pretendard.woff2": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
 "rules.json": "9bf7edb065c4f62a3bcb59993a59384ff18deb87f2f2ce2b5dbc999a344ef25e",
 "shim.js": "1e5cc6c0e5e65a9485ca74359132589a7e965c17999c1fea2228ef6be2df1ae3"

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-xA4UY8P+wkmOHijNSUBhkl8SYFmYRrPpJMNEV1HaOk0='">
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-9vz+T/m9Vwv7Kxs0oi0d3sla+HYKOhii1LZxxCmZwHY='">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「 TRPG 」</title>
@@ -333,6 +333,7 @@ const PF=[['job','직업'],['age','나이'],['sex','성별'],['height','신장']
 const SET=[['pub','소개'],['nature','성격'],['look','외관'],['story','스토리'],['tmi','취향 & TMI'],['note','특이사항']];
 /* 업데이트 내역: 앱에 올릴 때마다 맨 위에 한 줄 추가 */
 const HIST=[
+ [7,'2026.12.31',['목록에 처음 추가한 시나리오부터 보임']],
  [6,'2026.12.31',['왼쪽 기본 정보가 한눈에 보임','알림 문구 정리','공지 아이콘']],
  [5,'2026.12.31',['구글 시트에서 복사한 코드도 읽음']],
  [4,'2026.12.31',['목록 제목 고치기']],
@@ -456,7 +457,7 @@ function home(){
   $('tabs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',i===tab));
   const q=$('q').value.trim().toLowerCase(),hit=t=>!q||t.toLowerCase().includes(q);let h='';
   if(tab===1)h=sc.sort((a,b)=>b[1].t-a[1].t).map(([i,s])=>{const c=DB.chars.get(s.char);return hit(s.title+c.name)?`<button type="button" class="card"${tone(c)} data-open="${esc(s.char)}" data-sh="${esc(i)}"><span class="pic">${pic(s.own&&s.img||c.img)}</span><div><b>${esc(s.title)}</b><small>${esc(c.name)}</small></div></button>`:''}).join('');
-  else h=oc.sort((a,b)=>a[1].t-b[1].t).map(([i,c])=>{const l=list(i).map(x=>x[1].title).filter(Boolean);return hit(c.name+(c.en||'')+l)?`<button type="button" class="card"${tone(c)} data-open="${esc(i)}"><span class="pic">${pic(c.img)}</span><div>${c.en?`<em>${esc(c.en)}</em>`:''}<b>${esc(c.name||'이름 없음')}</b><small>${l.length?'<span>'+esc(l.at(-1))+'</span>'+(l.length>1?' 외 '+(l.length-1):''):''}</small></div></button>`:''}).join('');
+  else h=oc.sort((a,b)=>a[1].t-b[1].t).map(([i,c])=>{const l=list(i).map(x=>x[1].title).filter(Boolean);return hit(c.name+(c.en||'')+l)?`<button type="button" class="card"${tone(c)} data-open="${esc(i)}"><span class="pic">${pic(c.img)}</span><div>${c.en?`<em>${esc(c.en)}</em>`:''}<b>${esc(c.name||'이름 없음')}</b><small>${l.length?'<span>'+esc(l[0])+'</span>'+(l.length>1?' 외 '+(l.length-1):''):''}</small></div></button>`:''}).join('');
   $('cards').innerHTML=h||`<p class="empty">${ready?q?'찾는 캐릭터가 없어요.':'아직 비어 있어요.':'불러오는 중이에요.'}</p>`;
 }
 document.addEventListener('input',e=>{if(e.target.id==='q')home()});
