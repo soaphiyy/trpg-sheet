@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-EqapJI1Ru+naBPCaEJ3Yv+byYhMhaxeu0peONp6B3zk='">
+<head><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-qQMAQMRcGk4tGHtrV43LeSTSihKfWuyGIaDhDp+dos8='">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「 TRPG 」</title>
@@ -271,6 +271,8 @@ body{letter-spacing:-.02em}
 #rail nav button{display:block;width:100%;text-align:left;padding:0 11px;min-height:32px;border-radius:8px;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rail nav button:hover{background:var(--soft);color:var(--ink)}#rail nav button.on{color:var(--ink)}
 @media(max-width:900px){#rail{padding:14px 4px 14px 8px}#rail .ln i{width:7px}#rail .ln i.on{width:10px}}
 @media(max-height:560px){#rail{display:none}}
+/* 제목 */
+#home h1{min-height:34px;display:flex;align-items:center;width:max-content}#home h1.wr{width:auto;max-width:205px;line-height:1.3;display:block;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}#tt{cursor:text;outline:0;border-bottom:1px solid transparent;transition:border-color .15s}#tt:hover{border-color:var(--line)}#tt:focus{border-color:var(--ink)}
 /* 코드 불러오기 */
 #home #imp{border:0;border-radius:0;background:none;padding:0;gap:8px;min-height:40px;font-size:15px;color:var(--dim)}#home #imp:hover{color:var(--pt)}#imp svg{width:17px;height:17px}
 #load textarea{max-height:40vh;font-size:14px;margin-bottom:6px}#ld-m{min-height:24px;margin:0 0 10px;font-size:14px;color:var(--dim)}#load .bt{justify-content:flex-end}
@@ -291,7 +293,7 @@ body{letter-spacing:-.02em}
 </head>
 <body>
 <div id="home">
-<div class="side"><h1>「 TRPG 」</h1><button class="btn" id="add" type="button"><i></i>Add Character</button><button class="btn" id="imp" type="button"><i></i>코드 불러오기</button><div class="box" id="box"></div><button class="ic" id="pal" type="button" title="색과 폰트" aria-label="색과 폰트" aria-expanded="false"></button></div>
+<div class="side"><h1>「&nbsp;<span id="tt" contenteditable="plaintext-only" role="textbox" aria-label="제목" title="제목 고치기" spellcheck="false">TRPG</span>&nbsp;」</h1><button class="btn" id="add" type="button"><i></i>Add Character</button><button class="btn" id="imp" type="button"><i></i>코드 불러오기</button><div class="box" id="box"></div><button class="ic" id="pal" type="button" title="색과 폰트" aria-label="색과 폰트" aria-expanded="false"></button></div>
 <div><div class="tabs" id="tabs" role="tablist"></div><div class="cards" id="cards"><p class="empty">불러오는 중이에요.</p></div></div>
 </div>
 <div id="page" hidden></div>
@@ -419,6 +421,7 @@ const tone=c=>{const k=c.color||'#888888';return k==='#888888'?'':` style="--c:$
 const src=i=>mem.get(i)?.url||'/_blob/'+encodeURIComponent(i);
 function pic(i){return i?`<img src="${esc(src(i))}" alt="" loading="lazy">`:''}
 function home(){
+  requestAnimationFrame(tFit);
   $('up').classList.remove('on');
   $('page').hidden=true;$('home').hidden=false;$('note').hidden=true;$('bar').hidden=true;document.body.style.removeProperty('--c');document.body.style.removeProperty('--ci');
   const oc=[...DB.chars],sc=[...DB.sheets].filter(([,s])=>s.title&&DB.chars.has(s.char)),n=[oc.length,sc.length];
@@ -771,7 +774,7 @@ $('b-w').innerHTML=ic('win');$('b-w').onclick=e=>{
   else $('board').close()};
 /* 이 창 전체를 컨닝페이퍼로 */
 function cheatOn(c,s){if(!DB.chars.has(c))return false;cur=c;sh=DB.sheets.has(s)&&DB.sheets.get(s).char===c?s:(list(c).at(-1)||[])[0];if(!sh){cur=null;return false}root.classList.add('cheat');document.title='컨닝페이퍼';const b=$('board');if(b.open)b.close();b.show();bReset();$('b-t').focus();return true}
-function cheatOff(){root.classList.remove('cheat','mini');document.title='「 TRPG 」';$('board').close()}
+function cheatOff(){root.classList.remove('cheat','mini');document.title='「 '+tName()+' 」';$('board').close()}
 addEventListener('pagehide',()=>{if(pop&&!pop.closed)pop.close()});
 const MK='trpg-mini',mGet=()=>{try{return JSON.parse(localStorage.getItem(MK))}catch(e){return null}},mSet=v=>{mini=v;try{v?localStorage.setItem(MK,JSON.stringify(v)):localStorage.removeItem(MK)}catch(e){}};
 async function deskFit(move=true){const D=desk.window;
@@ -853,13 +856,20 @@ addEventListener('hashchange',()=>{if(ready)route()});
 const PRE=[['기본','#f3f3f3','#1c1c1c'],['하늘','#9db7e8','#4a6fb5'],['와인','#d08a96','#9c4456'],['보라','#b9a8dc','#7459ad'],['이끼','#9dbfa4','#4a7a56'],['커피','#cfa87a','#8f6231'],['레몬','#e3d48c','#8a7414'],['벚꽃','#f0b8c6','#c25f7c']],TH=[['다크','#0c0c0c','#f3f3f3'],['화이트','#ffffff','#1c1c1c']],LK=['bg','box','ink','pt'];
 const DEF={bg:'#0c0c0c',box:'#0c0c0c',ink:'#f3f3f3',pt:'#f3f3f3'},FD=[['프리텐다드','Pretendard'],['고운바탕','Gowun Batang'],['플렉스 산스','IBM Plex Sans KR'],['조선일보명조','Chosun']],fonts=new Map();
 let look=null,lt=0,lbusy=false,lagain=false;
+/* 제목: 괄호 안만 고침. 비우면 TRPG */
+function tName(){return look?.t||'TRPG'}
+/* 길면 한 줄에 들어갈 만큼 글자를 줄이고, 그래도 길면 줄을 바꿈 */
+function tFit(){const t=$('tt'),b=t.parentElement;if(!b.offsetParent)return;b.style.fontSize='';b.classList.remove('wr');const w=b.getBoundingClientRect().width,m=innerWidth>900?205:innerWidth-150,f=parseFloat(getComputedStyle(b).fontSize);if(w>m){const z=Math.floor(f*m/w);b.style.fontSize=Math.max(18,z)+'px';b.classList.toggle('wr',z<18)}}
+$('tt').oninput=tFit;addEventListener('resize',tFit);document.fonts.addEventListener('loadingdone',tFit);
+$('tt').onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){e.target.textContent=tName();tFit();e.target.blur()}};
+$('tt').onblur=e=>{const t=e.target.textContent.replace(/\s+/g,' ').trim().slice(0,30),v=t==='TRPG'?'':t;e.target.textContent=v||'TRPG';tFit();if(ready&&v!==(look?.t||''))setLook({t:v})};
 const lite=l=>+(ink(l.bg)==='#141414');
-function dress(){const l=look||DEF,s=document.documentElement.style;for(const k of LK){s.setProperty('--'+k,l[k]);$('l-'+k).value=l[k]}s.setProperty('--pi',ink(l.pt));face();s.colorScheme=ink(l.bg)==='#141414'?'light':'dark';$('ps').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i].includes(l.pt,1)));$('th').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',l.bg===TH[i][1]&&l.ink===TH[i][2]));$('ps').querySelectorAll('button').forEach((b,i)=>b.style.color=PRE[i][lite(l)+1]);try{localStorage.setItem('trpg-look2',JSON.stringify(l))}catch(e){}}
+function dress(){const l=look||DEF,s=document.documentElement.style;for(const k of LK){s.setProperty('--'+k,l[k]);$('l-'+k).value=l[k]}s.setProperty('--pi',ink(l.pt));if(document.activeElement!==$('tt'))$('tt').textContent=tName();tFit();if(!root.classList.contains('cheat'))document.title='「 '+tName()+' 」';face();s.colorScheme=ink(l.bg)==='#141414'?'light':'dark';$('ps').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i].includes(l.pt,1)));$('th').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',l.bg===TH[i][1]&&l.ink===TH[i][2]));$('ps').querySelectorAll('button').forEach((b,i)=>b.style.color=PRE[i][lite(l)+1]);try{localStorage.setItem('trpg-look2',JSON.stringify(l))}catch(e){}}
 async function keep(){if(!db)return;if(lbusy){lagain=true;return}lbusy=true;try{await db.doc('prefs/look').set({...look})}catch(e){say('색을 저장하지 못했어요.')}lbusy=false;if(lagain){lagain=false;keep()}}
 const setLook=l=>{look={...(look||DEF),...l};dress();clearTimeout(lt);lt=setTimeout(()=>{lt=0;keep()},500)};
 /* 폰트: 파일은 assets, 이름은 fonts/{id} */
 const isF=v=>typeof v==='string'&&(FD.some(f=>f[1]===v)||/^f-\w+$/.test(v)),loaded=new Set();
-const isL=l=>l&&LK.every(k=>/^#[0-9a-f]{6}$/i.test(l[k])),clean=l=>({...(LK.every((k,i)=>l[k].toLowerCase()===['#171616','#151414','#e0e0dc','#aa8d94'][i])?DEF:Object.fromEntries(LK.map(k=>[k,l[k]]))),...(isF(l.fh)?{fh:l.fh}:{}),...(isF(l.fb)?{fb:l.fb}:{})});
+const isL=l=>l&&LK.every(k=>/^#[0-9a-f]{6}$/i.test(l[k])),clean=l=>({...(LK.every((k,i)=>l[k].toLowerCase()===['#171616','#151414','#e0e0dc','#aa8d94'][i])?DEF:Object.fromEntries(LK.map(k=>[k,l[k]]))),...(typeof l.t==='string'&&l.t.trim()?{t:l.t.trim().slice(0,30)}:{}),...(isF(l.fh)?{fh:l.fh}:{}),...(isF(l.fb)?{fb:l.fb}:{})});
 async function loadFont(k,f){if(loaded.has(k))return;loaded.add(k);try{let b;const m=mem.get(f.a);if(m)b=await m.b.arrayBuffer();else{const r=await fetch(src(f.a));if(!r.ok)throw 0;b=await r.arrayBuffer()}document.fonts.add(await new FontFace(k,b).load())}catch(e){loaded.delete(k);say('폰트를 불러오지 못했어요: '+f.n)}}
 function face(){
   const l=look||{},s=document.documentElement.style;
