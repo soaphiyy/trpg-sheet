@@ -1,0 +1,13 @@
+// 페이지가 쓰는 저장 기능을 이 컴퓨터의 파일로 이어 줌
+{const N=window.native,data=N.all(),subs=new Set();let S=null;const work=new Set(),track=p=>{work.add(p);p.finally(()=>work.delete(p)).catch(()=>{});return p};
+data.then(d=>{S=new Map(Object.entries(d));fire()});
+const copy=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),fire=k=>{for(const s of subs)if(!k||s.hit(k))s.go()};
+const doc=k=>({onSnapshot:f=>{const s={hit:x=>x===k,go:()=>f({exists:S.has(k),id:k.split('/')[1],data:()=>copy(S.get(k)),metadata:{fromCache:false}})};subs.add(s);if(S)queueMicrotask(s.go);return()=>subs.delete(s)},
+  set:v=>track(data.then(()=>N.set(k,v)).then(()=>{S.set(k,copy(v));fire(k)})),delete:()=>track(data.then(()=>N.del(k)).then(()=>{S.delete(k);fire(k)}))});
+const db={doc,collection:c=>({onSnapshot:f=>{const s={hit:x=>x.startsWith(c+'/'),go:()=>f({docs:[...S].filter(([k])=>k.startsWith(c+'/')).map(([k,v])=>({id:k.split('/')[1],data:()=>copy(v)})),metadata:{fromCache:false}})};subs.add(s);if(S)queueMicrotask(s.go);return()=>subs.delete(s)}})};
+const assets={upload:async b=>({id:await track(b.arrayBuffer().then(x=>N.put(new Uint8Array(x))))})};
+const downloads={save:async({filename,data})=>{const b=data instanceof Blob?new Uint8Array(await data.arrayBuffer()):data;if(!await N.save(filename,b))throw Object.assign(new Error('취소'),{code:'declined'})}};
+const sample=async()=>({text:''});sample.json=async(q,o)=>{const L=JSON.parse(q.slice(q.lastIndexOf('\n\n')+2)),names=[...S].filter(([k])=>k.startsWith('chars/')).map(([,v])=>v.name||'');
+  const stop=new Promise((_,j)=>o?.signal?.addEventListener('abort',()=>j(Object.assign(new Error('취소'),{code:'cancelled'}))));return Promise.race([N.spell(L,names),stop])};
+window.claude={use:async n=>({db,assets,downloads,sample})[n]||null};
+N.onFlush(async()=>{dispatchEvent(new Event('app-flush'));for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,20));if(!work.size)break;await Promise.allSettled([...work])}N.flushed()});}
